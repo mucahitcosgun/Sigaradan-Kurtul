@@ -1,4 +1,4 @@
-name: Build Android APK
+name: APK oluştur
 
 on:
   workflow_dispatch:
@@ -13,18 +13,24 @@ jobs:
   build-apk:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout repository
+      - name: Depoyu kontrol et
         uses: actions/checkout@v4
 
-      - name: Setup Node.js
+      - name: Node.js Kurulumu
         uses: actions/setup-node@v4
         with:
           node-version: '20'
 
-      - name: Setup Java & Android SDK
-        uses: android-actions/setup-android@v3
+      - name: Java Kurulumu
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
 
-      - name: Prepare web directory and Capacitor project
+      - name: Android SDK kurulumu
+        uses: android-actions/setup-android@v4
+
+      - name: Web klasorunu ve Capacitor projesini hazirla
         run: |
           mkdir -p www
           cp index.html www/index.html
@@ -34,13 +40,13 @@ jobs:
           npx cap add android
           npx cap sync android
 
-      - name: Build Debug APK
+      - name: Debug APK derle
         run: |
           cd android
           chmod +x gradlew
           ./gradlew assembleDebug
 
-      - name: Upload APK Artifact
+      - name: APK dosyasini yukle
         uses: actions/upload-artifact@v4
         with:
           name: Sigaradan-Kurtul-APK
